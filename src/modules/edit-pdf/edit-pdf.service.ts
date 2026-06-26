@@ -3,7 +3,6 @@ import axios from 'axios';
 import { PDFDocument, rgb } from 'pdf-lib';
 import { AwsService } from '../aws/aws.service';
 
-const logoUrl = 'https://app-spark-enterprise.s3.us-east-2.amazonaws.com/images/lian.png';
 const logoSparkUrl = 'https://app-spark-enterprise.s3.us-east-2.amazonaws.com/assets/app/spark.png';
 
 @Injectable()
@@ -11,19 +10,23 @@ export class EditPdfService {
 
     constructor() { }
 
-    async obtenerBonoSinLogo(items: { id: string; url: string }[]): Promise<{ id: string; url: string, newUrl: string }[]> {
+    async obtenerBonoSinLogo(items: { id: string; url: string }[], urlLogo: string, tipoPdf: number): Promise<{ id: string; url: string, newUrl: string }[]> {
         let urlsLimpios: { id: string; url: string, newUrl: string }[] = [];
         let index = 0;
         for (const item of items) {
             try {
                 const response = await axios.get(item.url, { responseType: 'arraybuffer' });
                 const pdfBytes = Buffer.from(response.data);
-                const cleaned = await this.quitarLogoAprecio(pdfBytes, item.id);
+                let cleaned: string;
+                if (tipoPdf === 1) {
+                    cleaned = await this.quitarLogoAprecio(pdfBytes, item.id, urlLogo);
+                } else {
+                    cleaned = await this.quitarLogoAprecio1(pdfBytes, item.id, urlLogo);
+                }
                 index++;
                 console.log(`Processed PDF for ${item.id}, ${index}/${items.length}`);
                 urlsLimpios.push({ id: item.id, url: item.url, newUrl: cleaned });
             } catch (itemErr) {
-                // Log and continue with next item
                 console.warn(`Failed to process PDF for ${item.id}:`, itemErr);
                 index++;
                 urlsLimpios.push({ id: item.id, url: item.url, newUrl: '' });
@@ -33,7 +36,7 @@ export class EditPdfService {
         return urlsLimpios;
     }
 
-    private async quitarLogoAprecio(pdfBytes: Buffer, cedula: string): Promise<string> {
+    private async quitarLogoAprecio(pdfBytes: Buffer, cedula: string, logoUrl: string): Promise<string> {
         const pdfDoc = await PDFDocument.load(pdfBytes);
         const page = pdfDoc.getPages()[0];
         const pageHeight = page.getHeight();
@@ -88,7 +91,7 @@ export class EditPdfService {
         }
     }
 
-    private async quitarLogoAprecio1(pdfBytes: Buffer, cedula: string): Promise<string> {
+    private async quitarLogoAprecio1(pdfBytes: Buffer, cedula: string, logoUrl: string): Promise<string> {
         const pdfDoc = await PDFDocument.load(pdfBytes);
         const page = pdfDoc.getPages()[0];
         const pageHeight = page.getHeight();
