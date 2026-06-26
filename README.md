@@ -42,7 +42,22 @@ $ npm run start:dev
 
 # production mode
 $ npm run start:prod
+
+# cURL
+curl --location 'http://localhost:3000/edit-pdf/bonos' \
+--header 'Content-Type: application/json' \
+--data '{
+    "logoUrl": "https://app-spark-enterprise.s3.us-east-2.amazonaws.com/images/lian.png",
+    "tipoPdf": 1,
+    "data": [
+        {
+            "url": "urlPdf",
+            "id": "id"
+        }
+    ]
+}'
 ```
+
 
 ## Run tests
 
