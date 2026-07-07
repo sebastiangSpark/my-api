@@ -10,7 +10,7 @@ export class EditPdfService {
 
     constructor() { }
 
-    async obtenerBonoSinLogo(items: { id: string; url: string }[], urlLogo: string, tipoPdf: number): Promise<{ id: string; url: string, newUrl: string }[]> {
+    async obtenerBonoSinLogo(items: { id: string; url: string }[], urlLogo: string, tipoPdf: string): Promise<{ id: string; url: string, newUrl: string }[]> {
         let urlsLimpios: { id: string; url: string, newUrl: string }[] = [];
         let index = 0;
         for (const item of items) {
@@ -18,10 +18,13 @@ export class EditPdfService {
                 const response = await axios.get(item.url, { responseType: 'arraybuffer' });
                 const pdfBytes = Buffer.from(response.data);
                 let cleaned: string;
-                if (tipoPdf === 1) {
+                if (tipoPdf === 'horizontal') {
                     cleaned = await this.quitarLogoAprecio(pdfBytes, item.id, urlLogo);
-                } else {
+                } else if (tipoPdf === 'vertical') {
                     cleaned = await this.quitarLogoAprecio1(pdfBytes, item.id, urlLogo);
+                } else {
+                    cleaned = '';
+                    continue;
                 }
                 index++;
                 console.log(`Processed PDF for ${item.id}, ${index}/${items.length}`);
